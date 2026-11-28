@@ -1,0 +1,696 @@
+{
+  "address": "2L1JLjoUwKUmjKc9M6LVRNDS2SA92kAB67Z3KfZtBvJt",
+  "metadata": {
+    "name": "solo_trade",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Solo Trade: on-chain AI trading agent registry, limits, strategy fingerprint and emergency stop"
+  },
+  "instructions": [
+    {
+      "name": "emergency_stop",
+      "discriminator": [
+        179,
+        143,
+        200,
+        137,
+        108,
+        245,
+        248,
+        35
+      ],
+      "accounts": [
+        {
+          "name": "agent",
+          "writable": true
+        },
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "agent"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "register_agent",
+      "discriminator": [
+        135,
+        157,
+        66,
+        195,
+        2,
+        113,
+        175,
+        30
+      ],
+      "accounts": [
+        {
+          "name": "agent",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  103,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "arg",
+                "path": "agent_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "agent_id",
+          "type": "u64"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "max_trade_bps",
+          "type": "u16"
+        },
+        {
+          "name": "max_daily_loss_bps",
+          "type": "u16"
+        },
+        {
+          "name": "max_open_positions",
+          "type": "u8"
+        },
+        {
+          "name": "allowed_tokens",
+          "type": {
+            "vec": "pubkey"
+          }
+        }
+      ]
+    },
+    {
+      "name": "set_status",
+      "discriminator": [
+        181,
+        184,
+        224,
+        203,
+        193,
+        29,
+        177,
+        224
+      ],
+      "accounts": [
+        {
+          "name": "agent",
+          "writable": true
+        },
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "agent"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "new_status",
+          "type": {
+            "defined": {
+              "name": "AgentStatus"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "submit_evaluation",
+      "discriminator": [
+        216,
+        88,
+        152,
+        86,
+        73,
+        107,
+        153,
+        93
+      ],
+      "accounts": [
+        {
+          "name": "agent",
+          "writable": true
+        },
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "agent"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "trades",
+          "type": "u32"
+        },
+        {
+          "name": "return_bps",
+          "type": "i32"
+        },
+        {
+          "name": "max_drawdown_bps",
+          "type": "u16"
+        },
+        {
+          "name": "profit_factor_x100",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "update_limits",
+      "discriminator": [
+        89,
+        37,
+        137,
+        60,
+        75,
+        70,
+        48,
+        194
+      ],
+      "accounts": [
+        {
+          "name": "agent",
+          "writable": true
+        },
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "agent"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "max_trade_bps",
+          "type": "u16"
+        },
+        {
+          "name": "max_daily_loss_bps",
+          "type": "u16"
+        },
+        {
+          "name": "max_open_positions",
+          "type": "u8"
+        },
+        {
+          "name": "allowed_tokens",
+          "type": {
+            "vec": "pubkey"
+          }
+        }
+      ]
+    },
+    {
+      "name": "update_strategy",
+      "discriminator": [
+        16,
+        76,
+        138,
+        179,
+        171,
+        112,
+        196,
+        21
+      ],
+      "accounts": [
+        {
+          "name": "agent",
+          "writable": true
+        },
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "agent"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "strategy_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "version",
+          "type": "u32"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Agent",
+      "discriminator": [
+        47,
+        166,
+        112,
+        147,
+        155,
+        197,
+        86,
+        7
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "AgentRegistered",
+      "discriminator": [
+        191,
+        78,
+        217,
+        54,
+        232,
+        100,
+        189,
+        85
+      ]
+    },
+    {
+      "name": "EmergencyStopped",
+      "discriminator": [
+        182,
+        42,
+        133,
+        242,
+        174,
+        96,
+        204,
+        199
+      ]
+    },
+    {
+      "name": "EvaluationSubmitted",
+      "discriminator": [
+        255,
+        99,
+        101,
+        136,
+        239,
+        201,
+        85,
+        182
+      ]
+    },
+    {
+      "name": "LimitsUpdated",
+      "discriminator": [
+        160,
+        131,
+        108,
+        76,
+        91,
+        80,
+        118,
+        137
+      ]
+    },
+    {
+      "name": "StatusChanged",
+      "discriminator": [
+        146,
+        235,
+        222,
+        125,
+        145,
+        246,
+        34,
+        240
+      ]
+    },
+    {
+      "name": "StrategyUpdated",
+      "discriminator": [
+        103,
+        50,
+        233,
+        252,
+        65,
+        157,
+        43,
+        94
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "Only the agent owner can perform this action"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidLimit",
+      "msg": "A limit is outside its allowed range"
+    },
+    {
+      "code": 6002,
+      "name": "NameTooLong",
+      "msg": "Agent name must be 1 to 32 bytes"
+    },
+    {
+      "code": 6003,
+      "name": "TooManyTokens",
+      "msg": "An agent can list 1 to 5 allowed tokens"
+    },
+    {
+      "code": 6004,
+      "name": "StaleStrategyVersion",
+      "msg": "Strategy version must be greater than the current version"
+    },
+    {
+      "code": 6005,
+      "name": "InvalidStatusTransition",
+      "msg": "This status transition is not allowed"
+    },
+    {
+      "code": 6006,
+      "name": "AgentStopped",
+      "msg": "Agent is stopped"
+    },
+    {
+      "code": 6007,
+      "name": "EvaluationNotMet",
+      "msg": "Evaluation does not meet the eligibility thresholds"
+    },
+    {
+      "code": 6008,
+      "name": "NoStrategy",
+      "msg": "Agent has no approved strategy"
+    }
+  ],
+  "types": [
+    {
+      "name": "Agent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "agent_id",
+            "type": "u64"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "AgentStatus"
+              }
+            }
+          },
+          {
+            "name": "max_trade_bps",
+            "type": "u16"
+          },
+          {
+            "name": "max_daily_loss_bps",
+            "type": "u16"
+          },
+          {
+            "name": "max_open_positions",
+            "type": "u8"
+          },
+          {
+            "name": "allowed_tokens",
+            "type": {
+              "vec": "pubkey"
+            }
+          },
+          {
+            "name": "strategy_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "strategy_version",
+            "type": "u32"
+          },
+          {
+            "name": "eval_trades",
+            "type": "u32"
+          },
+          {
+            "name": "eval_return_bps",
+            "type": "i32"
+          },
+          {
+            "name": "eval_max_drawdown_bps",
+            "type": "u16"
+          },
+          {
+            "name": "eval_profit_factor_x100",
+            "type": "u16"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "updated_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AgentRegistered",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "agent",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "agent_id",
+            "type": "u64"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AgentStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Training"
+          },
+          {
+            "name": "Eligible"
+          },
+          {
+            "name": "Paused"
+          },
+          {
+            "name": "Stopped"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EmergencyStopped",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "agent",
+            "type": "pubkey"
+          },
+          {
+            "name": "previous",
+            "type": {
+              "defined": {
+                "name": "AgentStatus"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "EvaluationSubmitted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "agent",
+            "type": "pubkey"
+          },
+          {
+            "name": "trades",
+            "type": "u32"
+          },
+          {
+            "name": "return_bps",
+            "type": "i32"
+          },
+          {
+            "name": "max_drawdown_bps",
+            "type": "u16"
+          },
+          {
+            "name": "profit_factor_x100",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LimitsUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "agent",
+            "type": "pubkey"
+          },
+          {
+            "name": "max_trade_bps",
+            "type": "u16"
+          },
+          {
+            "name": "max_daily_loss_bps",
+            "type": "u16"
+          },
+          {
+            "name": "max_open_positions",
+            "type": "u8"
+          },
+          {
+            "name": "allowed_tokens",
+            "type": {
+              "vec": "pubkey"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "StatusChanged",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "agent",
+            "type": "pubkey"
+          },
+          {
+            "name": "from",
+            "type": {
+              "defined": {
+                "name": "AgentStatus"
+              }
+            }
+          },
+          {
+            "name": "to",
+            "type": {
+              "defined": {
+                "name": "AgentStatus"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "StrategyUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "agent",
+            "type": "pubkey"
+          },
+          {
+            "name": "strategy_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "version",
+            "type": "u32"
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "AGENT_SEED",
+      "type": "bytes",
+      "value": "[97, 103, 101, 110, 116]"
+    }
+  ]
+}

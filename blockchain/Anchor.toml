@@ -1,0 +1,21 @@
+[toolchain]
+package_manager = "npm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+solo_trade = "2L1JLjoUwKUmjKc9M6LVRNDS2SA92kAB67Z3KfZtBvJt"
+
+[programs.localnet]
+solo_trade = "2L1JLjoUwKUmjKc9M6LVRNDS2SA92kAB67Z3KfZtBvJt"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "npx ts-mocha -p ./tsconfig.json -t 1000000 \"tests/**/*.ts\""
+
+[hooks]

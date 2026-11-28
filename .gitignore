@@ -49,3 +49,6 @@ Thumbs.db
 
 # Test coverage
 coverage/
+
+# Anchor local state
+.surfpool/

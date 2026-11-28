@@ -13,6 +13,19 @@
 - Wallet page: address, devnet SOL balance, Explorer link, faucet link, sign out
 - Supabase Postgres schema (`database/migrations/001_init.sql`), with RLS enabled and service-role access only
 
+## Smart contract (Solana devnet)
+
+| | |
+|---|---|
+| Program ID | [`2L1JLjoUwKUmjKc9M6LVRNDS2SA92kAB67Z3KfZtBvJt`](https://explorer.solana.com/address/2L1JLjoUwKUmjKc9M6LVRNDS2SA92kAB67Z3KfZtBvJt?cluster=devnet) |
+| Deploy tx | [`B567G2X4…GXX5k`](https://explorer.solana.com/tx/B567G2X4cc7pbQbBf2rahUzNHLro1ifShp6mcZTKRLPENhTcYDBqKmcb58WjS2iuggcpHpyZEu4xQfpnUGgXX5k?cluster=devnet) |
+| Framework | Anchor 1.1.2 |
+| Tests | 33 passing (`anchor test`) |
+
+The program stores each agent's owner, risk limits, strategy SHA-256 fingerprint, evaluation record and status. The owner can pause an agent or trigger an emergency stop. Instructions: `register_agent`, `update_limits`, `update_strategy`, `submit_evaluation`, `set_status`, `emergency_stop`. Full details are in [docs/smart-contract.md](docs/smart-contract.md).
+
+> Evaluation metrics are submitted by the owner (self-reported). Future work: a verifier/oracle signer.
+
 ## Repository layout
 
 ```
