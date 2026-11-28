@@ -1,0 +1,21 @@
+{
+  "name": "solo-trade",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Teach an AI trader in plain English. Prove it with virtual money. Lock its rules on Solana.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "npm --prefix app-web run dev",
+    "build": "npm --prefix app-web run build",
+    "start": "npm --prefix app-web run start",
+    "lint": "npm --prefix app-web run lint",
+    "typecheck": "npm --prefix app-web run typecheck",
+    "test": "npm --prefix app-web run test",
+    "anchor:build": "cd blockchain && anchor build",
+    "anchor:test": "cd blockchain && anchor test",
+    "anchor:deploy": "cd blockchain && anchor deploy --provider.cluster devnet"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
