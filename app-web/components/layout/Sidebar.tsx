@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils/cn";
+import { EmergencyStopAll } from "@/components/agents/EmergencyStopAll";
 import { ConnectButton } from "@/components/wallet/ConnectButton";
 import { Logo } from "./Logo";
 import { NetworkBadge } from "./NetworkBadge";
@@ -48,6 +49,7 @@ export function Sidebar() {
       <div className="space-y-3 border-t border-border p-4 md:hidden lg:block">
         <NetworkBadge />
         <ConnectButton className="w-full justify-center" />
+        <EmergencyStopAll />
       </div>
     </aside>
   );

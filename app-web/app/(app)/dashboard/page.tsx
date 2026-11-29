@@ -1,53 +1,70 @@
-import { Bot } from "lucide-react";
+import Link from "next/link";
+import { Bot, Plus, Wallet } from "lucide-react";
+import { DashboardAgents } from "@/components/dashboard/DashboardAgents";
+import { RecentActivity } from "@/components/dashboard/RecentActivity";
 import { PageHeader } from "@/components/layout/AppShell";
 import { VirtualFundsBadge } from "@/components/ui/Badge";
-import { Card, CardHeader } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/States";
+import { Card } from "@/components/ui/Card";
 import { getSession } from "@/lib/auth/server";
 import { formatUsd, shortAddress } from "@/lib/utils/format";
 
 export const dynamic = "force-dynamic";
 
+const QUICK_ACTIONS = [
+  { href: "/agents/new", label: "Create agent", icon: Plus },
+  { href: "/agents", label: "My agents", icon: Bot },
+  { href: "/wallet", label: "Wallet", icon: Wallet },
+];
+
 export default async function DashboardPage() {
   const session = await getSession();
-  // Agents land in Step 3. Until then the user has no agents, so the total is genuinely zero.
+  // Virtual balances come from paper trading sessions, which arrive in a later step.
+  // There are none yet, so the total is genuinely zero.
   const totalVirtualBalance = 0;
 
   return (
     <>
-      <PageHeader
-        title="Home"
-        subtitle={session ? `Signed in as ${shortAddress(session.wallet, 6)}` : undefined}
-      />
+      <PageHeader title="Home" subtitle={session ? `Signed in as ${shortAddress(session.wallet, 6)}` : undefined} />
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="relative overflow-hidden lg:col-span-2">
-          <div
-            className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full opacity-[0.12] blur-3xl"
-            style={{ background: "linear-gradient(135deg,#14F1B5,#3B82F6,#9945FF)" }}
-            aria-hidden
-          />
-          <div className="relative">
-            <div className="flex items-center justify-between">
-              <p className="label">Total virtual balance</p>
-              <VirtualFundsBadge />
+        <div className="space-y-4 lg:col-span-2">
+          <Card className="relative overflow-hidden">
+            <div
+              className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full opacity-[0.12] blur-3xl"
+              style={{ background: "linear-gradient(135deg,#14F1B5,#3B82F6,#9945FF)" }}
+              aria-hidden
+            />
+            <div className="relative">
+              <div className="flex items-center justify-between">
+                <p className="label">Total virtual balance</p>
+                <VirtualFundsBadge />
+              </div>
+              <p className="tabular mt-3 font-display text-[40px] font-bold leading-none">
+                {formatUsd(totalVirtualBalance)}
+              </p>
+              <p className="mt-2 text-sm text-muted">No paper trading sessions yet.</p>
             </div>
-            <p className="tabular mt-3 font-display text-[40px] font-bold leading-none">
-              {formatUsd(totalVirtualBalance)}
-            </p>
-            <p className="mt-2 text-sm text-muted">Across all agents. Create an agent to start.</p>
-          </div>
-        </Card>
+          </Card>
 
-        <Card>
-          <CardHeader title="My agents" />
-          <EmptyState
-            icon={Bot}
-            title="No agents yet"
-            description="Agents you create will appear here with their status and performance."
-            className="py-4"
-          />
-        </Card>
+          <div className="grid grid-cols-3 gap-3">
+            {QUICK_ACTIONS.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface p-4 text-center text-[13px] font-medium transition-colors hover:border-brand-2/40"
+              >
+                <span className="rounded-xl bg-surface-2 p-2.5">
+                  <Icon className="h-5 w-5 text-brand-1" />
+                </span>
+                {label}
+              </Link>
+            ))}
+          </div>
+
+          <DashboardAgents />
+        </div>
+
+        <RecentActivity />
       </div>
     </>
   );

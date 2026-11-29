@@ -13,6 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 import { DEVNET_FAUCET_URL, explorerAddressUrl } from "@/lib/solana/explorer";
 import { NETWORK_LABEL } from "@/lib/solana/config";
 import { formatSol } from "@/lib/utils/format";
+import { OnchainAgents } from "./OnchainAgents";
 import { useWalletPicker } from "./WalletPicker";
 
 export function WalletPanel() {
@@ -127,6 +128,8 @@ export function WalletPanel() {
           <Droplets className="h-4 w-4" /> Get devnet SOL
         </a>
       </Card>
+
+      <OnchainAgents />
     </div>
   );
 }

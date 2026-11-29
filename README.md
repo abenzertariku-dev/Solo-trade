@@ -6,12 +6,14 @@
 
 ## What works so far
 
-- Dark, mobile-first app shell: sidebar on desktop, icon rail on tablet, top bar and bottom nav on mobile
-- Wallet connection (Phantom, Solflare) on **Solana devnet**
-- Sign-in-with-Solana: the server issues a nonce, the wallet signs a message, the server verifies the ed25519 signature with `tweetnacl` and sets an httpOnly JWT session cookie. Nonces are single-use and expire after 5 minutes
-- Protected app pages (`/dashboard`, `/wallet`)
-- Wallet page: address, devnet SOL balance, Explorer link, faucet link, sign out
-- Supabase Postgres schema (`database/migrations/001_init.sql`), with RLS enabled and service-role access only
+- **Wallet sign-in** (Phantom, Solflare) on Solana devnet using Sign-in-with-Solana: the server issues a nonce, the wallet signs it, the server verifies the ed25519 signature with `tweetnacl` and sets an httpOnly JWT cookie. Nonces are single-use and expire after 5 minutes.
+- **Create an agent** in a 3-step wizard (identity → market & risk → review). Your wallet signs `register_agent` on devnet, and the app shows the signature with an Explorer link.
+- **The chain is the source of truth.** When saving an agent, the server derives the agent's address (PDA) from the signed-in wallet and reads the name, limits, tokens and status from the on-chain account, never from the browser. A transaction is only logged as activity if it confirmed and touched that agent's account.
+- **Agent detail page:** status, limits, and an **on-chain record panel**. Its **Verify** button compares the app's record with the Solana account field by field (owner, status, limits, tokens, strategy fingerprint).
+- **Pause / Resume / Emergency Stop**, each recorded on-chain and signed by the owner. The sidebar has **Emergency Stop All**, which batches every active agent into one wallet approval.
+- **Dashboard:** your agents, quick actions, and recent on-chain activity linked to Explorer.
+- **Wallet page:** address, devnet SOL balance, faucet link, and every agent account your wallet owns on-chain, with **Import** for any agent missing from the app.
+- **Database:** Supabase Postgres (`database/migrations/`), with RLS enabled and service-role access only.
 
 ## Smart contract (Solana devnet)
 
@@ -31,9 +33,9 @@ The program stores each agent's owner, risk limits, strategy SHA-256 fingerprint
 ```
 app-web/      Next.js 15 app (UI + API route handlers)
   app/(app)/  signed-in pages, wrapped in the AppShell layout
-  app/api/    route handlers (auth/nonce, auth/verify, auth/logout, auth/session)
-  components/ ui/, layout/, wallet/, auth/
-  lib/        auth/, db/, solana/, api/, validation/, utils/
+  app/api/    route handlers (auth/*, agents, agents/[id], activity)
+  components/ ui/, layout/, wallet/, auth/, agents/, dashboard/
+  lib/        agents/, auth/, db/, solana/ (incl. idl/), api/, validation/, utils/
   tests/      vitest
 blockchain/   Anchor workspace (solo_trade program, Solana devnet)
 database/     Supabase Postgres migrations
@@ -44,11 +46,11 @@ docs/         architecture, smart contract, strategy schema, demo script
 
 Prerequisites: Node 20+, a Supabase project, and a Phantom or Solflare wallet set to **devnet**.
 
-1. **Database:** in the Supabase dashboard, open the SQL editor and run `database/migrations/001_init.sql`.
+1. **Database:** in the Supabase SQL editor, run `database/migrations/001_init.sql`, then `002_service_role_grants.sql`. Newer Supabase projects need the grants step, or you get `42501 permission denied`.
 2. **Env:** copy `.env.example` to `app-web/.env.local` and fill in:
    - `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API). The service role key is used only on the server.
    - `SESSION_SECRET`: at least 32 random characters, e.g. `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
-   - `NEXT_PUBLIC_PROGRAM_ID` stays empty until the program is deployed.
+   - `NEXT_PUBLIC_PROGRAM_ID`: the deployed program ID, already filled in `.env.example`.
 3. **Run:**
 
 ```bash
