@@ -4,7 +4,7 @@
 
 ![Solana Devnet](https://img.shields.io/badge/Solana-Devnet-9945FF) ![Next.js 15](https://img.shields.io/badge/Next.js-15-black) ![Anchor 1.1](https://img.shields.io/badge/Anchor-1.1.2-14F1B5) ![Tests](https://img.shields.io/badge/tests-85%20unit%20%2B%2033%20on--chain-1FE39A)
 
-- **Live demo:** _add the Vercel URL after deploying (see [Deploy the frontend](#deploy-the-frontend-vercel))_
+- **Live demo:** https://solo-trade.vercel.app (Solana devnet; connect Phantom set to devnet)
 - **Demo video:** _add the link after recording (script: [docs/demo-script.md](docs/demo-script.md))_
 
 Solo Trade lets anyone create a **personal AI trading agent**, **teach it in a conversation**, and **test it with virtual money** on real Solana market data, with no code. Each agent's identity, owner, risk limits, strategy fingerprint and status live **on-chain** in a custom Anchor program, so its rules are verifiable and the owner stays in control, down to an on-chain **emergency stop**.
@@ -262,9 +262,9 @@ The program enforces the same trades, drawdown and profit-factor thresholds on-c
 2. Set **Root Directory** to **`app-web`**. The framework (Next.js) is detected automatically.
 3. Under **Environment Variables**, add every variable from the table above. Use the same values as `.env.local`, but generate a new `SESSION_SECRET` for production.
 4. Click **Deploy**. API routes run as Node functions (backtests use up to 60s, within the Hobby limit). The middleware uses the Node runtime.
-5. Open the URL, connect Phantom on **devnet**, and sign in. Then put the URL at the top of this README.
+5. Open the URL, connect Phantom on **devnet**, and sign in.
 
-CLI alternative: `npm i -g vercel && cd app-web && vercel` to link, add the env vars with `vercel env add NAME production`, then `vercel --prod`.
+CLI alternative (used for the live deployment): run `vercel link` inside `app-web`, add each variable with `printf %s "$VALUE" | vercel env add NAME --environment production` (no trailing newline), then `vercel deploy --prod`.
 
 ## API endpoints
 
