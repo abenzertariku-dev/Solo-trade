@@ -101,8 +101,21 @@ export function useAgentTx() {
     [requireProgram],
   );
 
+  /** Self-reported evaluation; the program re-checks the thresholds and sets Eligible. */
+  const submitEvaluation = useCallback(
+    async (agentAddress: string, m: { trades: number; returnBps: number; maxDrawdownBps: number; profitFactorX100: number }) => {
+      const { program: p, owner } = requireProgram();
+      return p.methods
+        .submitEvaluation(m.trades, m.returnBps, m.maxDrawdownBps, m.profitFactorX100)
+        .accountsPartial({ agent: new PublicKey(agentAddress), owner })
+        .rpc();
+    },
+    [requireProgram],
+  );
+
   return {
     ready: Boolean(program),
+    submitEvaluation,
     owner: wallet?.publicKey ?? null,
     program,
     registerAgent,
