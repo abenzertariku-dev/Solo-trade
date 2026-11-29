@@ -220,3 +220,16 @@ describe("rule descriptions, cards and diff", () => {
     expect(diffStrategies(demo, demo)).toEqual([]);
   });
 });
+
+describe("Gemini schema conversion", () => {
+  it("maps const to enum, keeps the structure and drops unsupported keywords", async () => {
+    const { toGeminiSchema } = await import("@/lib/ai/gemini");
+    const { z } = await import("zod");
+    const { trainingReplySchema } = await import("@/lib/ai/parseStrategy");
+    const json = JSON.stringify(toGeminiSchema(z.toJSONSchema(trainingReplySchema, { unrepresentable: "any" })));
+    expect(json).not.toContain('"const"');
+    expect(json).not.toContain('"$schema"');
+    expect(json).toContain('"enum":["take_profit"]');
+    expect(json).toContain('"required"');
+  });
+});

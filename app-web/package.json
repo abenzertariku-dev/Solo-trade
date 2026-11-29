@@ -9,11 +9,13 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:ai-live": "vitest run --dir tests/live"
+    "test:ai-live:gemini": "vitest run --dir tests/live ai-parse.gemini",
+    "test:ai-live:anthropic": "vitest run --dir tests/live ai-parse.anthropic"
   },
   "dependencies": {
     "@anchor-lang/core": "^1.2.2",
     "@anthropic-ai/sdk": "^1.14.0",
+    "@google/genai": "^3.6.1",
     "@solana/wallet-adapter-base": "^0.9.28",
     "@solana/wallet-adapter-phantom": "^0.9.30",
     "@solana/wallet-adapter-react": "^0.15.40",

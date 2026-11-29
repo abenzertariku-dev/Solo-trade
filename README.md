@@ -12,7 +12,7 @@
 - **Agent detail page:** status, limits, and an **on-chain record panel**. Its **Verify** button compares the app's record with the Solana account field by field (owner, status, limits, tokens, strategy fingerprint).
 - **Pause / Resume / Emergency Stop**, each recorded on-chain and signed by the owner. The sidebar has **Emergency Stop All**, which batches every active agent into one wallet approval.
 - **Training Studio:** chat with your agent on the left and watch its live strategy on the right (tabs on mobile).
-  - You type plain English. The AI replies with what it understood and proposes rule cards, each with **Accept / Edit / Reject**. Cards are color-coded: entry green, exit blue, risk yellow, filter purple.
+  - You type plain English. The AI (Google Gemini by default, or Anthropic Claude) replies with what it understood and proposes rule cards, each with **Accept / Edit / Reject**. Cards are color-coded: entry green, exit blue, risk yellow, filter purple.
   - **Risk values are clamped to the on-chain limits in code**, whatever the AI says, with a warning such as *"This exceeds your on-chain limit of 10%. I'll cap it at 10%."*
   - Rules can be added, edited, deleted and reordered without code, and there's a **View JSON** toggle.
   - **Approve & Save Version** validates the strategy, hashes the canonical JSON (SHA-256), and sends `update_strategy(hash, version)` from your wallet. The app then confirms that the chain holds that exact fingerprint.
@@ -79,7 +79,7 @@ Prerequisites: Node 20+, a Supabase project, and a Phantom or Solflare wallet se
    - `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API). The service role key is used only on the server.
    - `SESSION_SECRET`: at least 32 random characters, e.g. `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
    - `NEXT_PUBLIC_PROGRAM_ID`: the deployed program ID, already filled in `.env.example`.
-   - `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY`. `ANTHROPIC_MODEL` is optional (default `claude-opus-5-5`), and so is `ANTHROPIC_EFFORT` (default `low`, for fast chat). Without a key, the Studio shows a setup message and rules can still be built by hand. The OpenAI provider is not implemented yet.
+   - **AI:** `AI_PROVIDER=gemini` with `GEMINI_API_KEY` (from Google AI Studio). Optionally set `GEMINI_MODEL` (default `gemini-3.5-flash-lite`) and `GEMINI_FALLBACK_MODEL` (default `gemini-3.6-flash`, used when the default is overloaded). The alternative is `AI_PROVIDER=anthropic` with `ANTHROPIC_API_KEY` (optional `ANTHROPIC_MODEL`, default `claude-opus-5-5`). Without a key, the Studio shows a setup message and rules can still be built by hand.
 3. **Run:**
 
 ```bash
@@ -96,7 +96,7 @@ npm run typecheck
 npm test
 ```
 
-`npm --prefix app-web run test:ai-live` runs the opt-in live AI parsing tests. They call the real model and spend a few cents of API credit.
+`npm --prefix app-web run test:ai-live:gemini` (or `test:ai-live:anthropic`) runs the opt-in live AI parsing tests against the real model. They check four things: the demo instruction becomes entry, exit and risk rules; "risk 30%" is capped at the on-chain limit with a warning; an exit condition plus a volatility filter are picked up; and off-topic requests are declined.
 
 If a required env var is missing, the API returns HTTP 503 with the variable's name instead of failing silently.
 

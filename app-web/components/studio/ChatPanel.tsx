@@ -79,8 +79,8 @@ export function ChatPanel({ studio, onUpdateLimits }: { studio: StudioApi; onUpd
           <div className="mb-3 flex items-start gap-2 rounded-xl border border-warn/30 bg-warn/5 p-3 text-sm text-warn">
             <KeyRound className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              AI chat isn&apos;t set up: {ai.reason}. Add <code>ANTHROPIC_API_KEY</code> to <code>app-web/.env.local</code>. You can
-              still build rules by hand in the strategy panel.
+              AI chat isn&apos;t set up: {ai.reason}. Set <code>AI_PROVIDER</code> and its API key in <code>app-web/.env.local</code>. You
+              can still build rules by hand in the strategy panel.
             </span>
           </div>
         ) : (

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { ConfigError } from "@/lib/env";
 import { UnauthorizedError } from "@/lib/auth/server";
-import { AIError } from "@/lib/ai/provider";
+import { AIError } from "@/lib/ai/types";
 import { MarketDataError } from "@/lib/market/provider";
 
 export class HttpError extends Error {
