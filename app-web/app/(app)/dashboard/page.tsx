@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Bot, Plus, Wallet } from "lucide-react";
+import { CandlestickChart, FlaskConical, GraduationCap, Plus } from "lucide-react";
 import { DashboardAgents } from "@/components/dashboard/DashboardAgents";
 import { RecentActivity } from "@/components/dashboard/RecentActivity";
+import { MarketStrip } from "@/components/market/MarketStrip";
 import { PageHeader } from "@/components/layout/AppShell";
 import { VirtualFundsBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -12,8 +13,9 @@ export const dynamic = "force-dynamic";
 
 const QUICK_ACTIONS = [
   { href: "/agents/new", label: "Create agent", icon: Plus },
-  { href: "/agents", label: "My agents", icon: Bot },
-  { href: "/wallet", label: "Wallet", icon: Wallet },
+  { href: "/studio", label: "Open Studio", icon: GraduationCap },
+  { href: "/agents", label: "Run backtest", icon: FlaskConical },
+  { href: "/markets", label: "Markets", icon: CandlestickChart },
 ];
 
 export default async function DashboardPage() {
@@ -46,12 +48,12 @@ export default async function DashboardPage() {
             </div>
           </Card>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-4 gap-2 sm:gap-3">
             {QUICK_ACTIONS.map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
                 href={href}
-                className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface p-4 text-center text-[13px] font-medium transition-colors hover:border-brand-2/40"
+                className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface p-2.5 text-center sm:p-4 text-[13px] font-medium transition-colors hover:border-brand-2/40"
               >
                 <span className="rounded-xl bg-surface-2 p-2.5">
                   <Icon className="h-5 w-5 text-brand-1" />
@@ -65,6 +67,10 @@ export default async function DashboardPage() {
         </div>
 
         <RecentActivity />
+      </div>
+
+      <div className="mt-4">
+        <MarketStrip />
       </div>
     </>
   );

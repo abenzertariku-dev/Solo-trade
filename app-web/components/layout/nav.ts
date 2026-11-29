@@ -1,4 +1,4 @@
-import { Bot, GraduationCap, Home, Wallet, type LucideIcon } from "lucide-react";
+import { Bot, CandlestickChart, GraduationCap, Home, Wallet, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -8,12 +8,12 @@ export interface NavItem {
 
 /**
  * Only routes that exist are listed, so there are never dead links.
- * Markets is added when its build step lands.
  */
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: Home },
   { href: "/agents", label: "Agents", icon: Bot },
   { href: "/studio", label: "Studio", icon: GraduationCap },
+  { href: "/markets", label: "Markets", icon: CandlestickChart },
   { href: "/wallet", label: "Wallet", icon: Wallet },
 ];
 

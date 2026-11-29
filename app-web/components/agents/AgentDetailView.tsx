@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bot, GraduationCap } from "lucide-react";
+import { ArrowLeft, Bot, FlaskConical, GraduationCap } from "lucide-react";
 import { useSession } from "@/components/auth/SessionProvider";
 import { buttonClass } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -18,6 +18,7 @@ import { AgentControls } from "./AgentControls";
 import { useAgents } from "./AgentsProvider";
 import { OnChainPanel } from "./OnChainPanel";
 import { StatusBadge } from "./StatusBadge";
+import { LatestBacktest } from "./LatestBacktest";
 import { useAgentDetail } from "./useAgentDetail";
 
 export function AgentDetailView({ id }: { id: string }) {
@@ -99,6 +100,11 @@ export function AgentDetailView({ id }: { id: string }) {
           <Link href={`/agents/${agent.id}/studio`} className={buttonClass("primary", "sm")}>
             <GraduationCap className="h-4 w-4" /> Training Studio
           </Link>
+          {data.latestStrategyVersion && (
+            <Link href={`/agents/${agent.id}/backtest`} className={buttonClass("secondary", "sm")}>
+              <FlaskConical className="h-4 w-4" /> Backtest
+            </Link>
+          )}
           <AgentControls agent={agent} onChanged={onChanged} />
         </div>
       </div>
@@ -120,6 +126,8 @@ export function AgentDetailView({ id }: { id: string }) {
           sub={data.latestStrategyVersion ? "fingerprinted on-chain" : "teach it in the Studio"}
         />
       </div>
+
+      <LatestBacktest agentId={agent.id} hasStrategy={Boolean(data.latestStrategyVersion)} />
 
       <div className="grid gap-4 lg:grid-cols-5">
         <div className="lg:col-span-3">

@@ -17,7 +17,14 @@
   - Rules can be added, edited, deleted and reordered without code, and there's a **View JSON** toggle.
   - **Approve & Save Version** validates the strategy, hashes the canonical JSON (SHA-256), and sends `update_strategy(hash, version)` from your wallet. The app then confirms that the chain holds that exact fingerprint.
   - **Version history** with a diff and **Revert** (revert creates a new on-chain version, since versions only go up).
-- **Dashboard:** your agents, quick actions, and recent on-chain activity linked to Explorer.
+- **Backtests** of any approved strategy version on **real historical candles** (SOL, JUP, BONK, JTO, PYTH, RAY; 1h / 4h / 1d; 30d / 90d / 1y).
+  - Configurable virtual balance, fee and slippage.
+  - Metrics: total return, win rate, max drawdown, profit factor, average win and loss, Sharpe-like ratio, and buy-and-hold comparison.
+  - Charts: equity curve against buy-and-hold, plus a candle chart with buy and sell markers.
+  - A **trade log that explains every trade**, e.g. *"price −3.6% in 1 day and RSI(14)=27.4 < 35 → Stop loss hit (−3%)"*.
+  - **Compare with version…** overlays another version's equity curve. Every run is saved.
+- **Markets:** live prices, 24h change, volume, market cap and 7-day sparklines, labelled with their source (CoinGecko, with Binance as fallback). Each token has a candle chart (1h/4h/1d) and a shortcut to backtest it with any agent allowed to trade it.
+- **Dashboard:** your agents, quick actions, recent on-chain activity linked to Explorer, and a live market strip.
 - **Wallet page:** address, devnet SOL balance, faucet link, and every agent account your wallet owns on-chain, with **Import** for any agent missing from the app.
 - **Database:** Supabase Postgres (`database/migrations/`), with RLS enabled and service-role access only.
 
@@ -34,14 +41,29 @@ The program stores each agent's owner, risk limits, strategy SHA-256 fingerprint
 
 > Evaluation metrics are submitted by the owner (self-reported). Future work: a verifier/oracle signer.
 
+## Backtest engine
+
+The engine lives in `app-web/lib/engine/`. It is pure TypeScript, deterministic, and unit-tested with known-answer tests. The same bar-by-bar simulator also powers paper trading.
+
+- **No look-ahead.** Signals are evaluated on the **close of bar i**, using data up to bar i only, and orders fill at the **open of bar i+1**.
+- **Fees and slippage.** The fee is charged on the notional of every fill (default 0.1%). Slippage (default 0.05%) works against you: buys fill higher, sells lower.
+- **Stops and targets intrabar.** Stop loss, trailing stop and take profit are checked with each bar's high and low. **If a bar touches both the stop and the target, the stop is assumed to hit first.** If a bar gaps through a level, it fills at the open. Trailing stops track the highest high of the previous bars.
+- **Long-only spot.** A new position opens when the entry signal turns on (or when flat), so one signal doesn't open every position at once. Signal-based exits close all open positions at the next open.
+- **Risk is enforced in code, independent of the AI.** Position size is the lower of the strategy's value and the on-chain cap. Max open positions is enforced. A daily loss lockout (UTC day) blocks new entries once the day's loss reaches the limit. Blocked entries are recorded with their reason.
+- **Indicators.** SMA, EMA, RSI (Wilder), % change, and volatility (population stdev of bar returns). Indicators warm up on history before the test window. The strategy volatility filter uses a 24-bar window.
+- **Data.** Candles come from Binance's public market-data mirror (`data-api.binance.vision`): OHLCV, where `v` is quote volume in USDT. CoinGecko is the fallback. Candles are cached in Supabase (`candles_cache`).
+- **Metrics.** Max drawdown is peak to trough on the equity curve. Profit factor is gross profit / gross loss (∞ when there are no losses). "Sharpe-like" is the annualised mean / stdev of per-bar equity returns with a risk-free rate of 0.
+
+> Simulated and historical results do not guarantee future performance.
+
 ## Repository layout
 
 ```
 app-web/      Next.js 15 app (UI + API route handlers)
   app/(app)/  signed-in pages, wrapped in the AppShell layout
-  app/api/    route handlers (auth/*, agents, agents/[id], activity)
-  components/ ui/, layout/, wallet/, auth/, agents/, dashboard/
-  lib/        agents/, auth/, db/, solana/ (incl. idl/), api/, validation/, utils/
+  app/api/    route handlers (auth/*, agents, agents/[id], .../train, .../strategies, .../backtest, market/*, activity)
+  components/ ui/, layout/, wallet/, auth/, agents/, studio/, backtest/, market/, charts/, dashboard/
+  lib/        agents/, ai/, auth/, db/, engine/, market/, solana/ (incl. idl/), strategy/, api/, validation/, utils/
   tests/      vitest
 blockchain/   Anchor workspace (solo_trade program, Solana devnet)
 database/     Supabase Postgres migrations

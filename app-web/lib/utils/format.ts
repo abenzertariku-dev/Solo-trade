@@ -32,3 +32,15 @@ export function shortAddress(address: string, chars = 4): string {
 export function formatSol(lamports: number): string {
   return (lamports / 1_000_000_000).toLocaleString("en-US", { maximumFractionDigits: 4 });
 }
+
+/** Price with precision that adapts to its size ($70.21, $0.2376, $0.00000206). */
+export function formatPrice(p: number): string {
+  const digits = p >= 100 ? 2 : p >= 1 ? 3 : p >= 0.01 ? 4 : 8;
+  return `$${p.toLocaleString("en-US", { minimumFractionDigits: Math.min(digits, 2), maximumFractionDigits: digits })}`;
+}
+
+/** $1.42B, $39.3M, $12.5K */
+export function formatCompactUsd(n: number | null | undefined): string {
+  if (n === null || n === undefined || !Number.isFinite(n)) return "—";
+  return `$${new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(n)}`;
+}
