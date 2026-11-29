@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { ConfigError } from "@/lib/env";
 import { UnauthorizedError } from "@/lib/auth/server";
+import { AIError } from "@/lib/ai/provider";
 
 export class HttpError extends Error {
   constructor(
@@ -27,6 +28,7 @@ export function route<A extends unknown[]>(handler: (...args: A) => Promise<Resp
       if (err instanceof UnauthorizedError) return jsonError(401, err.message);
       if (err instanceof ZodError) return jsonError(400, "Invalid request", err.issues);
       if (err instanceof ConfigError) return jsonError(503, err.message);
+      if (err instanceof AIError) return jsonError(err.kind === "refusal" ? 422 : 503, err.message);
       console.error(err);
       return jsonError(500, "Something went wrong. Please try again.");
     }

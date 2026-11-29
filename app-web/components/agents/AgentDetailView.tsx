@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bot } from "lucide-react";
+import { ArrowLeft, Bot, GraduationCap } from "lucide-react";
 import { useSession } from "@/components/auth/SessionProvider";
 import { buttonClass } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -96,6 +96,9 @@ export function AgentDetailView({ id }: { id: string }) {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link href={`/agents/${agent.id}/studio`} className={buttonClass("primary", "sm")}>
+            <GraduationCap className="h-4 w-4" /> Training Studio
+          </Link>
           <AgentControls agent={agent} onChanged={onChanged} />
         </div>
       </div>
@@ -112,9 +115,9 @@ export function AgentDetailView({ id }: { id: string }) {
         <StatTile label="Max daily loss" value={`${bpsToPct(agent.limits.maxDailyLossBps)}%`} sub="then trading locks" />
         <StatTile label="Open positions" value={agent.limits.maxOpenPositions} sub="maximum at once" />
         <StatTile
-          label="Created"
-          value={new Date(agent.createdAt).toLocaleDateString()}
-          sub={`Agent #${agent.agentIdOnchain}`}
+          label="Strategy version"
+          value={data.latestStrategyVersion ? `v${data.latestStrategyVersion}` : "None yet"}
+          sub={data.latestStrategyVersion ? "fingerprinted on-chain" : "teach it in the Studio"}
         />
       </div>
 

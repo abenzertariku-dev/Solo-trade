@@ -1,29 +1,18 @@
 import { NextResponse } from "next/server";
 import { PublicKey } from "@solana/web3.js";
-import { z } from "zod";
 import { HttpError, readJson, route } from "@/lib/api/http";
-import { requireSession } from "@/lib/auth/server";
-import { getAgent, listEventsForAgent, recordOnchainEvent, updateAgentFromChain } from "@/lib/db/agents";
+import { loadOwnedAgent, type IdCtx as Ctx } from "@/lib/api/agent-context";
+import { listEventsForAgent, recordOnchainEvent, updateAgentFromChain } from "@/lib/db/agents";
+import { latestApprovedVersion } from "@/lib/db/strategies";
 import { confirmedSlotForAccount, fetchChainAgentWithRetry } from "@/lib/solana/server";
 import { syncAgentSchema } from "@/lib/validation/agent";
 
 export const dynamic = "force-dynamic";
 
-type Ctx = { params: Promise<{ id: string }> };
-
-async function loadOwnedAgent(ctx: Ctx) {
-  const session = await requireSession();
-  const { id } = await ctx.params;
-  if (!z.uuid().safeParse(id).success) throw new HttpError(404, "Agent not found");
-  const agent = await getAgent(session.userId, id);
-  if (!agent) throw new HttpError(404, "Agent not found");
-  return { session, agent };
-}
-
 export const GET = route(async (_req: Request, ctx: Ctx) => {
   const { agent } = await loadOwnedAgent(ctx);
-  const events = await listEventsForAgent(agent.id);
-  return NextResponse.json({ agent, events, latestStrategyHash: null });
+  const [events, latest] = await Promise.all([listEventsForAgent(agent.id), latestApprovedVersion(agent.id)]);
+  return NextResponse.json({ agent, events, latestStrategyHash: latest?.hash ?? null, latestStrategyVersion: latest?.version ?? null });
 });
 
 /** Re-reads the chain account (the source of truth) after the owner sent a transaction. */

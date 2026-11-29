@@ -1,4 +1,4 @@
-import { Bot, Home, Wallet, type LucideIcon } from "lucide-react";
+import { Bot, GraduationCap, Home, Wallet, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -8,14 +8,17 @@ export interface NavItem {
 
 /**
  * Only routes that exist are listed, so there are never dead links.
- * Studio and Markets are added as their build steps land.
+ * Markets is added when its build step lands.
  */
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: Home },
   { href: "/agents", label: "Agents", icon: Bot },
+  { href: "/studio", label: "Studio", icon: GraduationCap },
   { href: "/wallet", label: "Wallet", icon: Wallet },
 ];
 
 export function isActive(pathname: string, href: string): boolean {
+  // An agent's studio lives under /agents/[id]/studio but belongs to the Studio tab.
+  if (pathname.endsWith("/studio")) return href === "/studio";
   return pathname === href || pathname.startsWith(`${href}/`);
 }

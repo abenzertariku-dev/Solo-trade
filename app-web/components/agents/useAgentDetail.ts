@@ -8,6 +8,7 @@ export interface AgentDetail {
   agent: Agent;
   events: OnchainEvent[];
   latestStrategyHash: string | null;
+  latestStrategyVersion: number | null;
 }
 
 export function useAgentDetail(id: string) {

@@ -7,6 +7,7 @@ import { PublicKey, Transaction } from "@solana/web3.js";
 import type { AgentLimits } from "@/lib/agents/limits";
 import { mintForSymbol, type TokenSymbol } from "@/lib/agents/tokens";
 import { agentPda, programWithWallet } from "@/lib/solana/program";
+import { hexToBytes } from "@/lib/strategy/hash";
 
 const STOP_BATCH = 8;
 
@@ -72,5 +73,42 @@ export function useAgentTx() {
     [requireProgram],
   );
 
-  return { ready: Boolean(program), owner: wallet?.publicKey ?? null, program, registerAgent, setPaused, emergencyStop };
+  /** Writes the strategy's SHA-256 fingerprint + version on-chain. */
+  const updateStrategy = useCallback(
+    async (agentAddress: string, hashHex: string, version: number) => {
+      const { program: p, owner } = requireProgram();
+      return p.methods
+        .updateStrategy(hexToBytes(hashHex), version)
+        .accountsPartial({ agent: new PublicKey(agentAddress), owner })
+        .rpc();
+    },
+    [requireProgram],
+  );
+
+  const updateLimits = useCallback(
+    async (agentAddress: string, limits: AgentLimits, tokens: TokenSymbol[]) => {
+      const { program: p, owner } = requireProgram();
+      return p.methods
+        .updateLimits(
+          limits.maxTradeBps,
+          limits.maxDailyLossBps,
+          limits.maxOpenPositions,
+          tokens.map((t) => new PublicKey(mintForSymbol(t))),
+        )
+        .accountsPartial({ agent: new PublicKey(agentAddress), owner })
+        .rpc();
+    },
+    [requireProgram],
+  );
+
+  return {
+    ready: Boolean(program),
+    owner: wallet?.publicKey ?? null,
+    program,
+    registerAgent,
+    setPaused,
+    emergencyStop,
+    updateStrategy,
+    updateLimits,
+  };
 }

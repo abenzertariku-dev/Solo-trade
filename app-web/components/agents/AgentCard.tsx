@@ -5,10 +5,10 @@ import { bpsToPct } from "@/lib/agents/limits";
 import { AgentAvatar } from "./AgentAvatar";
 import { StatusBadge } from "./StatusBadge";
 
-export function AgentCard({ agent }: { agent: Agent }) {
+export function AgentCard({ agent, href }: { agent: Agent; href?: string }) {
   return (
     <Link
-      href={`/agents/${agent.id}`}
+      href={href ?? `/agents/${agent.id}`}
       className="group flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 transition-colors hover:border-brand-2/40 hover:bg-[#16161a]"
     >
       <AgentAvatar avatar={agent.avatar} size={48} />

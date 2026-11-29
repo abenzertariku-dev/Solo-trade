@@ -11,6 +11,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["tests/**/*.test.ts"],
+    // Live AI tests live in tests/live and only run via `npm run test:ai-live`.
+    include: process.argv.includes("tests/live") ? ["**/*.live.test.ts"] : ["tests/**/*.test.ts"],
+    exclude: process.argv.includes("tests/live") ? ["**/node_modules/**"] : ["**/node_modules/**", "tests/live/**"],
   },
 });

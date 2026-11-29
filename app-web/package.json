@@ -8,10 +8,12 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:ai-live": "vitest run --dir tests/live"
   },
   "dependencies": {
     "@anchor-lang/core": "^1.2.2",
+    "@anthropic-ai/sdk": "^1.14.0",
     "@solana/wallet-adapter-base": "^0.9.28",
     "@solana/wallet-adapter-phantom": "^0.9.30",
     "@solana/wallet-adapter-react": "^0.15.40",
