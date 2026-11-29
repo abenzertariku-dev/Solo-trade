@@ -218,3 +218,21 @@ describe("metrics", () => {
     expect(profitFactor([t(30)])).toBeNull();
   });
 });
+
+describe("paper engine", () => {
+  it("matches the backtest bar for bar, but leaves open positions open", async () => {
+    const { simulatePaper } = await import("@/lib/engine/paper");
+    const c = bars([
+      [100, 100, 100, 100],
+      [100, 100, 94, 94],
+      [95, 99, 95, 98], // fill at 95, still open
+      [98, 99, 97, 97],
+    ]);
+    const paper = simulatePaper(c, 0, strat(), params);
+    const bt = runBacktest(c, strat(), params);
+    expect(paper.openPositions).toHaveLength(1);
+    expect(paper.trades).toHaveLength(0);
+    expect(paper.balance).toBeCloseTo(paper.cash + paper.openPositions[0].qty * 97, 8);
+    expect(paper.equity.map((e) => e.equity).slice(0, 3)).toEqual(bt.curve.map((p) => p.equity).slice(0, 3));
+  });
+});

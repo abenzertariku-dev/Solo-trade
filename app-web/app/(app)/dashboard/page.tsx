@@ -7,7 +7,8 @@ import { PageHeader } from "@/components/layout/AppShell";
 import { VirtualFundsBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { getSession } from "@/lib/auth/server";
-import { formatUsd, shortAddress } from "@/lib/utils/format";
+import { totalVirtualBalance } from "@/lib/db/paper";
+import { formatPct, formatSignedUsd, formatUsd, shortAddress } from "@/lib/utils/format";
 
 export const dynamic = "force-dynamic";
 
@@ -20,9 +21,9 @@ const QUICK_ACTIONS = [
 
 export default async function DashboardPage() {
   const session = await getSession();
-  // Virtual balances come from paper trading sessions, which arrive in a later step.
-  // There are none yet, so the total is genuinely zero.
-  const totalVirtualBalance = 0;
+  // Latest paper trading session per agent (fast replays and live sessions). Real totals, zero if none yet.
+  const balance = session ? await totalVirtualBalance(session.userId).catch(() => ({ total: 0, start: 0, sessions: 0 })) : { total: 0, start: 0, sessions: 0 };
+  const pnl = balance.total - balance.start;
 
   return (
     <>
@@ -42,9 +43,16 @@ export default async function DashboardPage() {
                 <VirtualFundsBadge />
               </div>
               <p className="tabular mt-3 font-display text-[40px] font-bold leading-none">
-                {formatUsd(totalVirtualBalance)}
+                {formatUsd(balance.total)}
               </p>
-              <p className="mt-2 text-sm text-muted">No paper trading sessions yet.</p>
+              {balance.sessions > 0 ? (
+                <p className={`tabular mt-2 text-sm font-medium ${pnl >= 0 ? "text-up" : "text-down"}`}>
+                  {pnl >= 0 ? "▲" : "▼"} {formatSignedUsd(pnl)} ({formatPct(balance.start ? (pnl / balance.start) * 100 : 0)}) across{" "}
+                  {balance.sessions} agent{balance.sessions > 1 ? "s" : ""}&apos; latest paper sessions
+                </p>
+              ) : (
+                <p className="mt-2 text-sm text-muted">No paper trading sessions yet. Run a fast replay from an agent page.</p>
+              )}
             </div>
           </Card>
 

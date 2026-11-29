@@ -23,6 +23,10 @@
   - Charts: equity curve against buy-and-hold, plus a candle chart with buy and sell markers.
   - A **trade log that explains every trade**, e.g. *"price −3.6% in 1 day and RSI(14)=27.4 < 35 → Stop loss hit (−3%)"*.
   - **Compare with version…** overlays another version's equity curve. Every run is saved.
+- **Paper trading** with $10,000 of **virtual funds**:
+  - **Fast replay** replays the last 7 days of real candles bar by bar. You see candles and buy/sell markers animate, a live feed of the agent's decisions with reasons (including entries blocked by risk rules), open positions with unrealized P&L, and equity. The browser runs the engine for the animation; the server then recomputes the same run and saves it (`paper_sessions` + `paper_trades`).
+  - **Live session** re-evaluates the strategy on each newly closed candle, polling every minute while the page is open, and shows the live price, open positions and trades.
+  - The dashboard's total virtual balance is the sum of each agent's latest paper session.
 - **Markets:** live prices, 24h change, volume, market cap and 7-day sparklines, labelled with their source (CoinGecko, with Binance as fallback). Each token has a candle chart (1h/4h/1d) and a shortcut to backtest it with any agent allowed to trade it.
 - **Dashboard:** your agents, quick actions, recent on-chain activity linked to Explorer, and a live market strip.
 - **Wallet page:** address, devnet SOL balance, faucet link, and every agent account your wallet owns on-chain, with **Import** for any agent missing from the app.

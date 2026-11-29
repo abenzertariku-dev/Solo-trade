@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bot, FlaskConical, GraduationCap } from "lucide-react";
+import { ArrowLeft, Bot, FlaskConical, GraduationCap, PlayCircle } from "lucide-react";
 import { useSession } from "@/components/auth/SessionProvider";
 import { buttonClass } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -103,6 +103,11 @@ export function AgentDetailView({ id }: { id: string }) {
           {data.latestStrategyVersion && (
             <Link href={`/agents/${agent.id}/backtest`} className={buttonClass("secondary", "sm")}>
               <FlaskConical className="h-4 w-4" /> Backtest
+            </Link>
+          )}
+          {data.latestStrategyVersion && (
+            <Link href={`/agents/${agent.id}/paper`} className={buttonClass("secondary", "sm")}>
+              <PlayCircle className="h-4 w-4" /> Paper Trade
             </Link>
           )}
           <AgentControls agent={agent} onChanged={onChanged} />
