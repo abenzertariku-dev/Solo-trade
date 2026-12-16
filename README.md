@@ -5,7 +5,6 @@
 ![Solana Devnet](https://img.shields.io/badge/Solana-Devnet-9945FF) ![Next.js 15](https://img.shields.io/badge/Next.js-15-black) ![Anchor 1.1](https://img.shields.io/badge/Anchor-1.1.2-14F1B5) ![Tests](https://img.shields.io/badge/tests-85%20unit%20%2B%2033%20on--chain-1FE39A)
 
 - **Live demo:** https://solo-trade.vercel.app (Solana devnet; connect Phantom set to devnet)
-- **Demo video:** _add the link after recording (script: [docs/demo-script.md](docs/demo-script.md))_
 
 Solo Trade lets anyone create a **personal AI trading agent**, **teach it in a conversation**, and **test it with virtual money** on real Solana market data, with no code. Each agent's identity, owner, risk limits, strategy fingerprint and status live **on-chain** in a custom Anchor program, so its rules are verifiable and the owner stays in control, down to an on-chain **emergency stop**.
 
